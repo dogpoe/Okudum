@@ -1,5 +1,5 @@
 // BibloSofya: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v91";
+const SURUM = "sayfa-sayfa-v92";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -31,7 +31,8 @@ const DOSYALAR = [
   "simge/bs-apple-touch-icon-152.png",
   "simge/bs-apple-touch-icon-167.png",
   "simge/bs-apple-touch-icon.png",
-  "simge/bs-favicon-32.png",
+  "simge/b-sekme-32.png",
+  "simge/b-sekme-48.png",
   "simge/bs-simge-1024.png",
   "simge/bs-simge-192.png",
   "simge/bs-simge-512.png",
