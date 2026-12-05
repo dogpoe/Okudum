@@ -418,7 +418,7 @@ button{font:inherit;color:inherit}
 .tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
 .tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
 </style>
-<link rel="stylesheet" href="tema/tema.css?v=14">
+<link rel="stylesheet" href="tema/tema.css?v=17">
 </head>
 <body>
 <div class="app" id="app">
@@ -1011,7 +1011,7 @@ async function renderShelf(){const view0=libView==="liste";
     if(sh===GENEL&&!g.genel.length&&mine.length&&!drag)continue;
     if(!list.length&&(view||q))continue;any=any||list.length>0;
     const sec=el("section","lsec");sec.dataset.shelf=sh.id;sec.style.setProperty("--sc",sh.color);if(!view){const w=sh===GENEL?3:spanOf(sh);sec._span=w;packList.push(sec)}const h=el("div","lsh");const h3=el("h3","",sh.name);h3.addEventListener("click",()=>{if(h3.scrollWidth>h3.clientWidth+1)namePop(h3,sh.name)});h.append(h3,el("span","lcount",String(list.length).padStart(2,"0")));
-    if(!view&&list.length>0){const m=el("button","morel");m.innerHTML='<span class="mt">Rafı göster </span>›';m.setAttribute("aria-label","Rafı göster");m.addEventListener("click",()=>{libGroup=sh.id;renderShelf();lib.scrollTop=0});h.append(m)}
+    if(!view){const m=el("button","morel");m.innerHTML='<span class="mt">Rafı göster </span>›';m.setAttribute("aria-label","Rafı göster");m.addEventListener("click",()=>{libGroup=sh.id;renderShelf();lib.scrollTop=0});h.append(m)}
     sec.append(h,view?view(list):shelfRow(list,sh.id));if(!view&&sh!==GENEL){sec.append(gripEl(sh,sec));const pb=el("button","rpaint","");pb.setAttribute("aria-label","Rafın rengini değiştir");pb.title="Rafın rengini değiştir";pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1.2-1.5-1.2-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>';pb.addEventListener("click",e=>{e.stopPropagation();colorPop(sh,pb)});h.insertBefore(pb,h.querySelector(".morel")||null);bindShelfDrag(h,sh,sec)}shelf.append(sec)}
   { // every row holds three equal parts; a shelf keeps the size you gave it, and a gap shows as an empty slot you can drop a shelf into
     let cur=0,lastSec=null;
