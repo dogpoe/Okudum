@@ -785,16 +785,16 @@ const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenle
 function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
 const STATES=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
 // subject shelves the reader makes: {id,name,color}; a book without one sits on "Genel"
-const ozelGet=()=>(LS.get("ozelrenk",[])||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3);
-function ozelAdd(c){c=c.toLowerCase();const l=ozelGet();if(l.length<3&&!l.includes(c)){l.push(c);LS.set("ozelrenk",l)}}
+const ozelGet=()=>(LS.get("ozelrenk",[])||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,5);
+function ozelAdd(c){c=c.toLowerCase();const l=ozelGet();if(l.length<5&&!l.includes(c)){l.push(c);LS.set("ozelrenk",l)}}
 function ozelDel(i){const l=ozelGet();l.splice(i,1);LS.set("ozelrenk",l)}
 function ozelPanel(presets,getCur,pick){const box=el("div","oz"),pl=presets.map(x=>x.toLowerCase());
   const draw=()=>{box.textContent="";const sv=ozelGet(),cur=(getCur()||"").toLowerCase();box.append(el("span","ozt","Kayıtlı renklerim"));
-    for(let i=0;i<3;i++){const c=sv[i],w=el("span","ozs");
+    for(let i=0;i<5;i++){const c=sv[i],w=el("span","ozs");
       if(c){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Kayıtlı renk");x.setAttribute("aria-pressed",String(cur===c));x.addEventListener("click",()=>pick(c));
         const d=el("button","ozx","×");d.setAttribute("aria-label","Bu kayıtlı rengi sil");d.addEventListener("click",e=>{e.stopPropagation();ozelDel(i);draw()});w.append(x,d)}
       else w.append(el("span","sw empty"));box.append(w)}
-    const can=/^#[0-9a-f]{6}$/.test(cur)&&!pl.includes(cur)&&!sv.includes(cur)&&sv.length<3;
+    const can=/^#[0-9a-f]{6}$/.test(cur)&&!pl.includes(cur)&&!sv.includes(cur)&&sv.length<5;
     const k=el("button","chipf ozk","Rengi kaydet");k.disabled=!can;k.addEventListener("click",()=>{ozelAdd(cur);draw()});box.append(k)};
   draw();box.redraw=draw;return box}
 const RAF_RENK=["#D9541E","#B8431A","#EE7A2E","#D8A93B","#6F7A2E","#2D7E73","#3F73B7","#A06A3C","#5C5F66"];
