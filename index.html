@@ -276,6 +276,8 @@ button{font:inherit;color:inherit}
 .swatches{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--veil);border:1px solid var(--rule);border-radius:16px;box-shadow:0 10px 26px -12px var(--shadow)}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .sw[aria-pressed="true"]{border-color:var(--ink)}
+.rpaint{width:38px;height:34px;border-radius:10px;border:2px solid rgba(255,246,234,.7);background:rgba(255,246,234,.22);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;margin-right:4px}.rpaint svg{width:20px;height:20px;fill:none;stroke:#FFF6EA;stroke-width:1.8;stroke-linejoin:round}
+.cpop{position:fixed;z-index:60;display:grid;grid-template-columns:repeat(5,34px);gap:8px;padding:12px;background:var(--desk);border:2px solid var(--rule);border-radius:16px;box-shadow:0 8px 28px var(--shadow)}.cpop .sw{width:34px;height:34px}
 .sw.own{position:relative;display:block;overflow:hidden;flex:0 0 34px;width:34px!important;height:34px!important;min-height:34px;box-sizing:border-box;padding:0;margin:0;align-self:flex-start}.sw.own input{position:absolute;inset:-6px;width:44px;height:44px;opacity:0;cursor:pointer}
 
 /* enlarged page (two fingers or a double tap) */
@@ -938,6 +940,13 @@ function endSDrag(cancel){const d=sdrag;sdrag=null;d.g.remove();d.sec.classList.
   renderShelf()}
 document.addEventListener("pointermove",e=>{if(sdrag)moveSDrag(e)});
 // a shelf is resized by pulling its right edge; it snaps to 1, 2 or 3 parts of the row
+function colorPop(sh,anchor){document.querySelectorAll(".cpop").forEach(x=>x.remove());const box=el("div","cpop");
+  const set=c=>{const list=myShelves().map(x=>x.id===sh.id?{...x,color:c}:x);LS.set("raflar",list);box.remove();renderShelf()};
+  for(const c of RAF_RENK){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Renk");x.setAttribute("aria-pressed",String(sh.color===c));x.addEventListener("click",()=>set(c));box.append(x)}
+  const lab=el("label","sw own");lab.style.background="conic-gradient(#D9541E,#F39A1F,#6F7A2E,#2D7E73,#3F73B7,#B3135F,#D9541E)";lab.title="Kendi rengini seç";lab.setAttribute("aria-label","Kendi rengini seç");
+  const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(sh.color)?sh.color:"#D9541E";ci.addEventListener("change",()=>set(ci.value));lab.append(ci);box.append(lab);
+  document.body.append(box);const r=anchor.getBoundingClientRect(),w=box.offsetWidth;box.style.top=Math.min(r.bottom+6,innerHeight-box.offsetHeight-8)+"px";box.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+  const off=e=>{if(!box.contains(e.target)){box.remove();document.removeEventListener("pointerdown",off,true)}};setTimeout(()=>document.addEventListener("pointerdown",off,true),0)}
 function gripEl(sh,sec){const g=el("div","rgrip");g.title="Tutup çek: rafı büyüt / küçült";g.setAttribute("aria-label","Raf boyutu");g.append(el("i","")); // the same handle is placed twice: in the header and along the edge
   g.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);
     const gw=shelf.clientWidth,col=gw/3,x0=e.clientX,w0=sec.getBoundingClientRect().width;let n=spanOf(sh);sec.classList.add("resizing");
@@ -981,7 +990,7 @@ async function renderShelf(){const view0=libView==="liste";
     if(!list.length&&(view||q))continue;any=any||list.length>0;
     const sec=el("section","lsec");sec.dataset.shelf=sh.id;sec.style.setProperty("--sc",sh.color);if(!view){const w=sh===GENEL?3:spanOf(sh);sec._span=w;packList.push(sec)}const h=el("div","lsh");h.append(el("h3","",sh.name),el("span","lcount",String(list.length)));
     if(!view&&list.length>0){const m=el("button","morel","Tümü ›");m.addEventListener("click",()=>{libGroup=sh.id;renderShelf();lib.scrollTop=0});h.append(m)}
-    sec.append(h,view?view(list):shelfRow(list,sh.id));if(!view&&sh!==GENEL){sec.append(gripEl(sh,sec));const hg=gripEl(sh,sec);hg.className="rgrip hg";hg.textContent="";hg.append(el("span","","⇔"));h.insertBefore(hg,h.querySelector(".morel")||null);bindShelfDrag(h,sh,sec)}shelf.append(sec)}
+    sec.append(h,view?view(list):shelfRow(list,sh.id));if(!view&&sh!==GENEL){sec.append(gripEl(sh,sec));const hg=gripEl(sh,sec);hg.className="rgrip hg";hg.textContent="";hg.append(el("span","","⇔"));h.insertBefore(hg,h.querySelector(".morel")||null);const pb=el("button","rpaint","");pb.setAttribute("aria-label","Rafın rengini değiştir");pb.title="Rafın rengini değiştir";pb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1.2-1.5-1.2-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>';pb.addEventListener("click",e=>{e.stopPropagation();colorPop(sh,pb)});h.insertBefore(pb,hg);bindShelfDrag(h,sh,sec)}shelf.append(sec)}
   { // every row holds three equal parts; a shelf keeps the size you gave it, and a gap shows as an empty slot you can drop a shelf into
     let cur=0,lastSec=null;
     const slot=(sec,gap)=>{const x=el("div","lsec slot");x.dataset.slotAfter=sec.dataset.shelf;x.dataset.gap=gap;x.style.setProperty("--span",gap);x.append(el("div","slotin","Boş yer · bir rafı buraya sürükle"));sec.after(x)};
