@@ -7,21 +7,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BibloSofya</title>
 <meta name="description" content="PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.">
-<meta name="theme-color" content="#F7F3F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFF6EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1410" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BibloSofya">
-<link rel="manifest" href="manifest.webmanifest?v=70">
+<link rel="manifest" href="manifest.webmanifest?v=71">
 <link rel="stylesheet" href="yazi/fonts.css">
-<link rel="icon" type="image/png" sizes="32x32" href="simge/bs-favicon-32.png?v=70">
-<link rel="icon" type="image/png" sizes="192x192" href="simge/bs-simge-192.png?v=70">
-<link rel="apple-touch-icon" href="simge/bs-apple-touch-icon.png?v=70">
-<link rel="apple-touch-icon" sizes="180x180" href="simge/bs-apple-touch-icon.png?v=70">
-<link rel="apple-touch-icon" sizes="167x167" href="simge/bs-apple-touch-icon-167.png?v=70">
-<link rel="apple-touch-icon" sizes="152x152" href="simge/bs-apple-touch-icon-152.png?v=70">
-<link rel="apple-touch-icon" sizes="120x120" href="simge/bs-apple-touch-icon-120.png?v=70">
+<link rel="icon" type="image/png" sizes="32x32" href="simge/bs-favicon-32.png?v=71">
+<link rel="icon" type="image/png" sizes="192x192" href="simge/bs-simge-192.png?v=71">
+<link rel="apple-touch-icon" href="simge/bs-apple-touch-icon.png?v=71">
+<link rel="apple-touch-icon" sizes="180x180" href="simge/bs-apple-touch-icon.png?v=71">
+<link rel="apple-touch-icon" sizes="167x167" href="simge/bs-apple-touch-icon-167.png?v=71">
+<link rel="apple-touch-icon" sizes="152x152" href="simge/bs-apple-touch-icon-152.png?v=71">
+<link rel="apple-touch-icon" sizes="120x120" href="simge/bs-apple-touch-icon-120.png?v=71">
 <style>
 /* Layout: library shelf, then an immersive reading stage; bars float over the page and hide while reading.
    Three views: "Sayfa" turns PDF pages like paper, "Kaydır" stacks them vertically, "Yazı" reflows the text.
@@ -413,7 +413,7 @@ button{font:inherit;color:inherit}
 .tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
 .tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
 </style>
-<link rel="stylesheet" href="tema/tema.css?v=12">
+<link rel="stylesheet" href="tema/tema.css?v=13">
 </head>
 <body>
 <div class="app" id="app">
@@ -701,7 +701,7 @@ const TEMA_ICON={oto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 
   gece:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
 function applyTema(){const h=document.documentElement;if(tema==="oto")delete h.dataset.tema;else h.dataset.tema=tema;
   const metas=document.querySelectorAll('meta[name="theme-color"]');
-  if(metas.length===2){metas[0].content=tema==="gece"?"#111012":"#F7F3F0";metas[1].content=tema==="gunduz"?"#F7F3F0":"#111012"}
+  if(metas.length===2){metas[0].content=tema==="gece"?"#1E1410":"#FFF6EA";metas[1].content=tema==="gunduz"?"#FFF6EA":"#1E1410"}
   const ic=document.getElementById("temaIcon");if(ic)ic.innerHTML=TEMA_ICON[tema];
   const b=document.getElementById("btnTema");if(b)b.setAttribute("aria-label",tema==="oto"?"Görünüm: cihaz ayarına göre":tema==="gece"?"Görünüm: gece":"Görünüm: gündüz")}
 applyTema();
@@ -780,7 +780,7 @@ const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenle
 function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
 const STATES=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
 // subject shelves the reader makes: {id,name,color}; a book without one sits on "Genel"
-const RAF_RENK=["#B3135F","#7A1247","#EE7A2E","#D8A93B","#6F7A2E","#2D7E73","#3F73B7","#A06A3C","#5C5F66"];
+const RAF_RENK=["#D9541E","#B8431A","#EE7A2E","#D8A93B","#6F7A2E","#2D7E73","#3F73B7","#A06A3C","#5C5F66"];
 const GENEL={id:"genel",name:"Genel",color:"#5C5F66"};
 const myShelves=()=>LS.get("raflar",[]);
 const spanOf=sh=>sh.p||(sh.w>=6?3:sh.w>=3?2:sh.w===2?1:3); // parts of a row: 1, 2 or 3 (older saves used "w" in 6 columns)

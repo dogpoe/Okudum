@@ -1,5 +1,5 @@
 // BibloSofya: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v88";
+const SURUM = "sayfa-sayfa-v89";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -9,7 +9,7 @@ const DOSYALAR = [
   "lib/pdf-lib.min.js",
   "lib/unrar.min.js",
   "lib/unrar.wasm",
-  "tema/tema.css?v=12",
+  "tema/tema.css?v=13",
   "tema/yazi.css",
   "tema/logo-640.webp",
   "tema/logo-256.webp",
