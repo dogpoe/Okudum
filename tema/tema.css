@@ -93,7 +93,6 @@ html[data-tema="gece"] .rafgrid{background:var(--gold)}
 .rafgrid .lsh{border-radius:0;margin:0;padding:8px 12px}
 .rafgrid .lsec:first-child .lsh{border-top-left-radius:calc(var(--r-tab) - 3px)}
 .rafgrid .lsh h3{font-size:19px}
-@media not ((max-width:560px) and (orientation:portrait)){.rafgrid .lsec[data-span="1"] .morel .mt{display:none}}
 .rafgrid .lsec .case{flex:1;min-height:calc(var(--row) + 10px);border-radius:0;background:color-mix(in srgb,var(--sc) 9%,var(--desk));padding:8px 8px 0}
 @media (max-width:560px) and (orientation:portrait){.rafgrid{grid-template-columns:1fr}.rafgrid .lsec{grid-column:span 1!important}}
 .smrow{grid-template-columns:1fr auto}
@@ -174,9 +173,15 @@ html[data-tema="gece"] .rgrip i{background:var(--gold-2)}
 .orow{display:grid;grid-template-columns:130px 1fr;gap:10px;background:var(--desk-2);border-radius:12px;padding:8px 12px;font:600 15px var(--f-body);color:var(--ink)}
 .orow b{font:700 13px var(--f-chrome);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 
-/* raf başlığı: tek satır ad, saat tarih penceresi gibi sayı, "Rafı göster" */
-.lsh{flex-wrap:nowrap}
-.lsh h3{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.morel{white-space:nowrap;flex:0 0 auto}
-.lcount{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:30px;padding:0 8px;box-sizing:border-box;font:700 18px/1 var(--f-chrome);letter-spacing:.04em;color:#1A1410;opacity:1;background:linear-gradient(180deg,#D9D2C2 0%,#FBF7EC 28%,#F3EDDD 100%);border-radius:4px;box-shadow:0 0 0 2px #C9B27A,0 0 0 3.5px #5A4318,inset 0 3px 4px rgba(0,0,0,.45),inset 0 -1px 1px rgba(255,255,255,.7);margin:0 4px}
+/* raf başlığı: solda ad (en çok 2 satır), sağda sayı + palet, altında "Rafı göster" */
+.lsh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px;row-gap:6px;align-items:center}
+.lsh h3{grid-column:1;grid-row:1/3;flex:none;min-width:0;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4;padding:0;font-size:22px;overflow-wrap:normal;word-break:normal;cursor:pointer}
+.lsh .lcount{grid-column:2;grid-row:1;justify-self:end;margin:0}
+.lsh .rpaint{grid-column:3;grid-row:1;margin:0}
+.lsh:not(:has(.rpaint)) .lcount{grid-column:2/4}
+.lsh .morel{grid-column:2/4;grid-row:2;justify-self:end;margin:0;white-space:nowrap;min-height:34px}
+.rafgrid .lsec[data-span="1"] .lsh h3{font-size:14px}
+.rafgrid .lsec[data-span="1"] .lsh .morel{font-size:12px;padding:2px 6px;letter-spacing:.06em}
+@media (max-width:560px) and (orientation:portrait){.rafgrid .lsec[data-span="1"] .lsh h3{font-size:22px}.rafgrid .lsec[data-span="1"] .lsh .morel{font-size:16px;padding:3px 10px}}
+.lcount{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:30px;padding:0 8px;box-sizing:border-box;font:700 18px/1 var(--f-chrome);letter-spacing:.04em;color:#1A1410;opacity:1;background:linear-gradient(180deg,#D9D2C2 0%,#FBF7EC 28%,#F3EDDD 100%);border-radius:4px;box-shadow:0 0 0 2px #C9B27A,0 0 0 3.5px #5A4318,inset 0 3px 4px rgba(0,0,0,.45),inset 0 -1px 1px rgba(255,255,255,.7)}
 .npop{position:fixed;z-index:60;max-width:calc(100vw - 16px);background:var(--desk-2);color:var(--ink);border:2px solid var(--accent);border-radius:12px;padding:8px 14px;font:700 15px var(--f-body);box-shadow:0 6px 20px var(--shadow)}
