@@ -278,7 +278,7 @@ button{font:inherit;color:inherit}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .sw[aria-pressed="true"]{border-color:var(--ink)}
 .rpaint{width:38px;height:34px;border-radius:10px;border:2px solid rgba(255,246,234,.7);background:rgba(255,246,234,.22);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;margin-right:4px}.rpaint svg{width:20px;height:20px;fill:none;stroke:#FFF6EA;stroke-width:1.8;stroke-linejoin:round}
-.cpop{position:fixed;z-index:60;display:grid;grid-template-columns:repeat(5,34px);gap:8px;padding:12px;background:var(--desk);border:2px solid var(--rule);border-radius:16px;box-shadow:0 8px 28px var(--shadow)}.cpop .sw{width:34px;height:34px}
+.cpop{position:fixed;z-index:60;display:grid;grid-template-columns:repeat(5,34px);gap:8px;padding:12px;max-width:calc(100vw - 16px);background:var(--desk);border:2px solid var(--rule);border-radius:16px;box-shadow:0 8px 28px var(--shadow)}.cpop .sw{width:34px;height:34px}
 .sw.own{position:relative;display:block;overflow:hidden;flex:0 0 34px;width:34px!important;height:34px!important;min-height:34px;box-sizing:border-box;padding:0;margin:0;align-self:flex-start}.sw.own input{position:absolute;inset:-6px;width:44px;height:44px;opacity:0;cursor:pointer}
 
 /* enlarged page (two fingers or a double tap) */
@@ -784,6 +784,8 @@ const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenle
 function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
 const STATES=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
 // subject shelves the reader makes: {id,name,color}; a book without one sits on "Genel"
+const ozelGet=()=>(LS.get("ozelrenk",[])||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,3);
+function ozelAdd(c){c=c.toLowerCase();const l=ozelGet().filter(x=>x!==c);l.unshift(c);LS.set("ozelrenk",l.slice(0,3))}
 const RAF_RENK=["#D9541E","#B8431A","#EE7A2E","#D8A93B","#6F7A2E","#2D7E73","#3F73B7","#A06A3C","#5C5F66"];
 const GENEL={id:"genel",name:"Genel",color:"#5C5F66"};
 const myShelves=()=>LS.get("raflar",[]);
@@ -883,12 +885,12 @@ function editBook(b){const dlg=$("edit");let chosen=b.userColor||null;
   const name=$("editName");name.value=b.name;const sw=$("editColors");sw.textContent="";
   const prev=$("editSpine");
   let own=null;const CONIC="conic-gradient(#D9541E,#F39A1F,#6F7A2E,#2D7E73,#3F73B7,#B3135F,#D9541E)";
-  const paint=()=>{const L=bookLook({...b,userColor:chosen,name:name.value});if(own){const cu=chosen&&!EDIT_COLORS.includes(chosen);own.dataset.c=cu?chosen:"";own.style.background=cu?chosen:CONIC}prev.style.setProperty("--c",L.col);prev.style.setProperty("--fg",L.fg);prev.querySelector(".st").textContent=name.value||"Adsız";
+  const paint=()=>{const L=bookLook({...b,userColor:chosen,name:name.value});if(own){for(const o of [...sw.querySelectorAll(".osl")])o.remove();const sv=ozelGet();for(const c of sv){const x=document.createElement("button");x.className="sw osl";x.dataset.c=c;x.style.background=c;x.setAttribute("aria-label","Kayıtlı renk");x.addEventListener("click",()=>{chosen=c;paint()});sw.insertBefore(x,own)}const cu=chosen&&!EDIT_COLORS.includes(chosen)&&!sv.includes(chosen);own.dataset.c=cu?chosen:"";own.style.background=cu?chosen:CONIC}prev.style.setProperty("--c",L.col);prev.style.setProperty("--fg",L.fg);prev.querySelector(".st").textContent=name.value||"Adsız";
     for(const x of sw.children)x.setAttribute("aria-pressed",String((x.dataset.c||null)===chosen));fitTitle(prev.querySelector(".st"))};
   const auto=document.createElement("button");auto.className="sw auto";auto.title="Kapağın rengi";auto.setAttribute("aria-label","Kapağın rengi");auto.textContent="A";
   auto.style.background=calm(b.color||"#5C5F66");auto.addEventListener("click",()=>{chosen=null;paint()});sw.append(auto);
   for(const c of EDIT_COLORS){const x=document.createElement("button");x.className="sw";x.dataset.c=c;x.style.background=c;x.setAttribute("aria-label","Renk");x.addEventListener("click",()=>{chosen=c;paint()});sw.append(x)}
-  own=document.createElement("label");own.className="sw own";own.title="Kendi rengini seç";own.setAttribute("aria-label","Kendi rengini seç");const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(chosen||"")?chosen:"#8C3A44";ci.addEventListener("input",()=>{chosen=ci.value;paint()});own.append(ci);sw.append(own);
+  own=document.createElement("label");own.className="sw own";own.title="Kendi rengini seç";own.setAttribute("aria-label","Kendi rengini seç");const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(chosen||"")?chosen:"#8C3A44";ci.addEventListener("input",()=>{chosen=ci.value;paint()});ci.addEventListener("change",()=>{ozelAdd(ci.value);chosen=ci.value;paint()});own.append(ci);sw.append(own);
   name.oninput=paint;
   const ssel=$("editShelf");ssel.textContent="";for(const x of allShelves()){const o=document.createElement("option");o.value=x.id;o.textContent=x.name;ssel.append(o)}ssel.value=shelfOf(b);
   $("editSave").onclick=async()=>{const nm=name.value.replace(/\s+/g," ").trim();if(!nm){name.focus();return}
@@ -946,8 +948,9 @@ document.addEventListener("pointermove",e=>{if(sdrag)moveSDrag(e)});
 function colorPop(sh,anchor){document.querySelectorAll(".cpop").forEach(x=>x.remove());const box=el("div","cpop");
   const set=c=>{const list=myShelves().map(x=>x.id===sh.id?{...x,color:c}:x);LS.set("raflar",list);box.remove();renderShelf()};
   for(const c of RAF_RENK){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Renk");x.setAttribute("aria-pressed",String(sh.color===c));x.addEventListener("click",()=>set(c));box.append(x)}
+  for(const c of ozelGet()){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Kayıtlı renk");x.setAttribute("aria-pressed",String(sh.color===c));x.addEventListener("click",()=>set(c));box.append(x)}
   const lab=el("label","sw own");lab.style.background="conic-gradient(#D9541E,#F39A1F,#6F7A2E,#2D7E73,#3F73B7,#B3135F,#D9541E)";lab.title="Kendi rengini seç";lab.setAttribute("aria-label","Kendi rengini seç");
-  const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(sh.color)?sh.color:"#D9541E";ci.addEventListener("change",()=>set(ci.value));lab.append(ci);box.append(lab);
+  const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(sh.color)?sh.color:"#D9541E";ci.addEventListener("change",()=>{ozelAdd(ci.value);set(ci.value)});lab.append(ci);box.append(lab);
   document.body.append(box);const r=anchor.getBoundingClientRect(),w=box.offsetWidth;box.style.top=Math.min(r.bottom+6,innerHeight-box.offsetHeight-8)+"px";box.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
   const off=e=>{if(!box.contains(e.target)){box.remove();document.removeEventListener("pointerdown",off,true)}};setTimeout(()=>document.addEventListener("pointerdown",off,true),0)}
 function gripEl(sh,sec){const g=el("div","rgrip");g.title="Tutup çek: rafı büyüt / küçült";g.setAttribute("aria-label","Raf boyutu");g.append(el("i","")); // the same handle is placed twice: in the header and along the edge
@@ -1014,7 +1017,8 @@ function renderShelfMgr(){const box=$("smList");box.textContent="";const list=my
   for(const sh of list){const row=el("div","smrow");row.style.setProperty("--sc",sh.color);
     const inp=el("input","");inp.value=sh.name;inp.maxLength=40;inp.setAttribute("aria-label","Raf adı");inp.addEventListener("input",()=>{sh.name=inp.value.trim()||"Adsız raf";save()});
     const sw=el("div","smsw");for(const c of RAF_RENK){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Renk");x.setAttribute("aria-pressed",String(sh.color===c));x.addEventListener("click",()=>{sh.color=c;save();renderShelfMgr()});sw.append(x)}
-;{const own=!RAF_RENK.includes(sh.color),lab=el("label","sw own");lab.style.background=own?sh.color:"conic-gradient(#D9541E,#F39A1F,#6F7A2E,#2D7E73,#3F73B7,#B3135F,#D9541E)";lab.title="Kendi rengini seç";lab.setAttribute("aria-label","Kendi rengini seç");lab.setAttribute("aria-pressed",String(own));const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(sh.color)?sh.color:"#D9541E";ci.addEventListener("change",()=>{sh.color=ci.value;save();renderShelfMgr()});lab.append(ci);sw.append(lab)}    const del=el("button","btn small danger","Sil");del.addEventListener("click",async()=>{if(!confirm("“"+sh.name+"” rafı silinsin mi? İçindeki kitaplar silinmez, “Genel” rafa geçer."))return;
+;for(const c of ozelGet()){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Kayıtlı renk");x.setAttribute("aria-pressed",String(sh.color===c));x.addEventListener("click",()=>{sh.color=c;save();renderShelfMgr()});sw.append(x)}
+    {const own=!RAF_RENK.includes(sh.color)&&!ozelGet().includes(sh.color),lab=el("label","sw own");lab.style.background=own?sh.color:"conic-gradient(#D9541E,#F39A1F,#6F7A2E,#2D7E73,#3F73B7,#B3135F,#D9541E)";lab.title="Kendi rengini seç";lab.setAttribute("aria-label","Kendi rengini seç");lab.setAttribute("aria-pressed",String(own));const ci=document.createElement("input");ci.type="color";ci.value=/^#[0-9a-f]{6}$/i.test(sh.color)?sh.color:"#D9541E";ci.addEventListener("change",()=>{ozelAdd(ci.value);sh.color=ci.value;save();renderShelfMgr()});lab.append(ci);sw.append(lab)}    const del=el("button","btn small danger","Sil");del.addEventListener("click",async()=>{if(!confirm("“"+sh.name+"” rafı silinsin mi? İçindeki kitaplar silinmez, “Genel” rafa geçer."))return;
       const all=await metas.all();for(const m of all)if(m.shelf===sh.id){delete m.shelf;await metas.put(m)}
       list.splice(list.indexOf(sh),1);save();if(libShelf===sh.id)libShelf=null;if(libGroup===sh.id)libGroup=null;renderShelfMgr()});
     const wd=el("div","smw");for(const[w,t]of[[1,"1 parça"],[2,"2 parça"],[3,"Tam sıra"]]){const x=el("button","chipf",t);x.setAttribute("aria-pressed",String(spanOf(sh)===w));x.addEventListener("click",()=>{sh.p=w;save();renderShelfMgr()});wd.append(x)}
